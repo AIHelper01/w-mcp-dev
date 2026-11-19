@@ -15,9 +15,9 @@
 | w-mcp/02_file-mcp-server | w-FileWorkbenchMCP | mcp-file | 16682 | `/mcp` + `/sse` |
 | third-party/12306-mcp | 12306-mcp v0.3.10（第三方） | mcp-12306 | 16683 | `/mcp` + `/sse` |
 
-- 12306 运行用镜像 `12306-mcp:latest`（源自上游 Dockerfile：`npm install 12306-mcp`），
-  compose 覆盖 command 把端口改为 16683；`third-party/12306-mcp` 为上游原始源码
-  （含 .git 与 node_modules），仅作参考，不参与构建。
+- 12306 由 `docker/12306.Dockerfile` 构建，固定安装 `12306-mcp@0.3.10`，
+  通过 npm overrides 将 HTTP 传输层使用的 MCP SDK 升到 `1.32.1`，支持协议版本 `2025-11-25`。
+  Compose 在 16683 端口启动服务；`third-party/12306-mcp` 的上游源码目录供参考。
 
 四个容器均由 `docker-compose.yml` 统一管理，全部同时暴露
 Streamable HTTP（`/mcp`）与 SSE（`/sse`）两种传输。
@@ -197,7 +197,7 @@ docker-compose.yml             # 统一管理
    CMD ["sh", "-c", "uvicorn asgi_both:app --host 0.0.0.0 --port ${MY_MCP_PORT}"]
    ```
 
-   Node 服务（如 12306）：用现成镜像 + compose 覆盖 `command` 改端口。
+   Node 服务（如 12306）按各自的 Dockerfile 构建，compose 通过 `command` 指定端口。
 
 3. compose 关键点：
    - 宿主端口 = 容器端口，同名好记。
@@ -269,21 +269,35 @@ docker-compose.yml             # 统一管理
 
 ## 五、客户端接入
 
-统一模板（`<name>`/`<port>` 按表替换）：
+### Cherry Studio
+
+下面的配置适用于 Cherry Studio 和 Docker 在同一台电脑上的情况，可一次导入四个服务。复制下方 JSON，或打开 [cherry-studio-mcp.json](./cherry-studio-mcp.json) 复制文件内容。
+
+在 Cherry Studio 进入 **设置 → MCP → MCP 服务器 → 添加 → 从 JSON 导入**，粘贴后确认。导入后逐个启用，确认状态正常并能看到工具列表，再在助手或智能体中选用对应服务。[Cherry Studio 官方文档](https://www.cherryai.com/docs/en/advanced-basic/extensions/mcp/)
 
 ```json
 {
   "mcpServers": {
     "w-OpenWeatherMCP": {
-      "name": "w-OpenWeatherMCP",
-      "description": "实时天气与 5 天/3 小时预报（OpenWeather）",
-      "baseUrl": "http://127.0.0.1:16681/mcp",
-      "isActive": true
+      "type": "streamableHttp",
+      "url": "http://127.0.0.1:16681/mcp"
+    },
+    "w-FileWorkbenchMCP": {
+      "type": "streamableHttp",
+      "url": "http://127.0.0.1:16682/mcp"
+    },
+    "12306-mcp": {
+      "type": "streamableHttp",
+      "url": "http://127.0.0.1:16683/mcp"
+    },
+    "w-MCPDemo": {
+      "type": "streamableHttp",
+      "url": "http://127.0.0.1:16684/mcp"
     }
   }
 }
 ```
 
-- Cherry Studio：Streamable HTTP 用 `baseUrl`；SSE 回退改为
-  `"url": "http://127.0.0.1:<port>/sse"`。
-- 通用客户端：多数只认 `url` 字段，去掉 name/description/isActive 亦可。
+- 如果 Cherry Studio 在另一台电脑上，把 `127.0.0.1` 换成运行 Docker 的主机 IP。天气和文件服务如返回 HTTP 421，检查服务端的 `WEATHER_MCP_ALLOWED_HOSTS` 和 `FILE_MCP_ALLOWED_HOSTS` 是否包含实际访问的 `IP:端口`。
+- 文件服务中的路径以服务端的目录和 Docker 挂载为准。
+- 如果此前把 12306 设为了 SSE，可将现有条目改为 Streamable HTTP，URL 填 `http://127.0.0.1:16683/mcp`。旧镜像出现 `Unsupported protocol version` 时，在仓库根目录执行 `docker compose up -d --build mcp-12306`。

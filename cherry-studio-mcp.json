@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "w-OpenWeatherMCP": {
+      "type": "streamableHttp",
+      "url": "http://127.0.0.1:16681/mcp"
+    },
+    "w-FileWorkbenchMCP": {
+      "type": "streamableHttp",
+      "url": "http://127.0.0.1:16682/mcp"
+    },
+    "12306-mcp": {
+      "type": "streamableHttp",
+      "url": "http://127.0.0.1:16683/mcp"
+    },
+    "w-MCPDemo": {
+      "type": "streamableHttp",
+      "url": "http://127.0.0.1:16684/mcp"
+    }
+  }
+}

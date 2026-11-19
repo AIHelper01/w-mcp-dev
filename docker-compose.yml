@@ -63,7 +63,10 @@ services:
     restart: unless-stopped
 
   mcp-12306:
-    image: 12306-mcp:latest
+    image: w-12306-mcp:streamable-http
+    build:
+      context: ./docker
+      dockerfile: 12306.Dockerfile
     container_name: mcp-12306
     command: ["node", "/mcp/node_modules/12306-mcp/build/index.js", "--port", "16683"]
     ports:
