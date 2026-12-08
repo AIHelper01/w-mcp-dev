@@ -178,7 +178,7 @@ Windows PowerShell 需要临时环境变量时写 `$env:FILE_MCP_PORT = "16682"`
 ### 方式二：Docker（免装 Python，状态留在宿主目录）
 
 ```bash
-cd ../..            # 仓库根 mcpserver-dev
+cd ../..            # 仓库根 w-mcp-dev
 docker compose up -d --build mcp-file
 docker compose logs -f mcp-file
 ```

@@ -32,7 +32,7 @@ uv run python asgi_both.py --file w-mcp_demo_server.py --port 8000
 ### Docker（免装 Python）
 
 ```bash
-cd ../..            # 仓库根 mcpserver-dev
+cd ../..            # 仓库根 w-mcp-dev
 docker compose up -d --build mcp-demo
 docker compose logs -f mcp-demo
 ```

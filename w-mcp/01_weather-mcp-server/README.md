@@ -30,7 +30,7 @@ Windows PowerShell 需要临时环境变量时写 `$env:OPENWEATHER_API_KEY = ".
 ### 方式二：Docker（免装 Python）
 
 ```bash
-cd ../..            # 仓库根 mcpserver-dev
+cd ../..            # 仓库根 w-mcp-dev
 docker compose up -d --build mcp-weather
 docker compose logs -f mcp-weather
 ```

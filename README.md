@@ -1,4 +1,4 @@
-# mcpserver-dev — MCP Server 开发基地
+# w-mcp-dev — MCP Server 开发基地
 
 本目录用于开发、容器化和运行 MCP Server。
 自研 server 放 `w-mcp/`，下载的第三方 server 源码放 `third-party/`。
@@ -210,7 +210,7 @@ docker-compose.yml             # 统一管理
    `python mcp_ctl.py x`，两者完全等价；`mcp_ctl.py` 只用标准库，Python 3.10+ 可跑（本机 3.10 实测））：
 
    ```bash
-   cd /Users/will/workspace/mcpserver-dev
+   cd /Users/will/workspace/w-mcp-dev
    make doctor      # 前置检查：docker / compose v2 / .env 密钥 / 端口占用
    make up          # 构建并启动全部（= docker compose up -d --build）
    make status      # 容器状态 + healthcheck（healthy 才算真的好）
